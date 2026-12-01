@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PS05 Protocol Verification</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="shell">
+<header><div class="mark">PS05</div><div><p class="eyebrow">FORMAL VERIFICATION · FINITE AUTOMATA</p><h1>Communication Protocol <span>Verifier</span></h1><p class="sub">Authentication · ACK · Timeout · Retransmission · Reachability</p></div></header>
+<section class="stats">
+<div class="stat"><label>Reachable product states</label><b>{{ analysis.counts.reachable }}</b></div>
+<div class="stat"><label>Unreachable states</label><b>{{ analysis.counts.unreachable }}</b></div>
+<div class="stat"><label>Potential deadlocks</label><b>{{ analysis.counts.deadlocks }}</b></div>
+<div class="stat"><label>Verification engine</label><b>BFS / DFA</b></div>
+</section>
+<div class="columns">
+<section class="panel">
+<div class="section-head"><div><p class="eyebrow">01 · VERIFICATION</p><h2>Check a protocol sequence</h2></div></div>
+<label for="events">Events (comma-separated)</label>
+<textarea id="events">send_request,request_received,auth_success,send_message,message_received,send_ack,ack_received,complete</textarea>
+<div class="buttons"><button id="verify" class="primary">Verify sequence</button><button id="clear" class="secondary">Clear</button></div>
+<div class="demos"><span>Quick tests:</span><button class="chip" data-demo="valid">Successful sequence</button><button class="chip" data-demo="retry">Timeout &amp; retry</button><button class="chip" data-demo="invalid">Invalid sequence</button></div>
+<div id="result" class="result neutral">Waiting for verification…</div>
+<h3>Execution trace</h3><div id="trace" class="trace">Trace appears here after verification.</div>
+</section>
+<section class="panel">
+<p class="eyebrow">02 · STATE SPACE</p><h2>Reachability report</h2>
+<p class="muted">The model uses breadth-first search to explore reachable sender/receiver product states.</p>
+<h3>Reachable states</h3><div class="tags">{% for s in analysis.reachable %}<span class="tag">{{ s }}</span>{% endfor %}</div>
+<h3>Potential deadlocks</h3><div class="tags">{% if analysis.deadlocks %}{% for s in analysis.deadlocks %}<span class="tag dead">{{ s }}</span>{% endfor %}{% else %}<p class="muted">No potential deadlock states in the reachable nonterminal states of this model.</p>{% endif %}</div>
+<h3>Unreachable state examples</h3><div class="tags">{% for s in analysis.unreachable[:20] %}<span class="tag unreachable">{{ s }}</span>{% endfor %}{% if analysis.unreachable|length > 20 %}<span class="muted">… and more</span>{% endif %}</div>
+</section>
+</div>
+<section class="panel">
+<p class="eyebrow">03 · DFA MODEL</p><h2>Transition table</h2>
+<div class="table-scroll"><table><thead><tr><th>Sender</th><th>Receiver</th><th>Event</th><th>Next sender</th><th>Next receiver</th></tr></thead><tbody>
+{% for (s,r,a),n in transitions.items() %}<tr><td>{{s}}</td><td>{{r}}</td><td>{{a}}</td><td>{{n[0]}}</td><td>{{n[1]}}</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+<section class="panel">
+<p class="eyebrow">04 · PROTOCOL FLOW</p><h2>Communication lifecycle</h2>
+<div class="flow"><div>Idle</div><i>→</i><div>Request</div><i>→</i><div>Authentication</div><i>→</i><div>Message</div><i>→</i><div>Wait for ACK</div><i>→</i><div class="done">Completed</div></div>
+<div class="flow recovery"><div class="warn">Timeout</div><i>→</i><div class="warn">Retransmit</div><i>→</i><div>Wait for ACK</div></div>
+<p class="note">Educational finite model only: real network scheduling, cryptography, packet loss and timer behavior are abstracted.</p>
+</section>
+<footer>PS05 · Communication Protocol Verification and Deadlock Detection</footer>
+</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body></html>
